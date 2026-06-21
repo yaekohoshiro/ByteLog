@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Редактировать статью{% else %}Новая статья{% endif %} - ByteLog{% endblock %}
+{% block content %}
+
+<a href="{% url 'post-list' %}" class="back-link">← Назад</a>
+
+<h2>{% if object %}Редактировать статью{% else %}Создать новую статью{% endif %}</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Сохранить</button>
+    <a href="{% url 'post-list' %}" class="btn btn-secondary" style="margin-left: 10px;">Отмена</a>
+</form>
+
+{% endblock %}

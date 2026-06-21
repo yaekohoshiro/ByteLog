@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}ByteLog - Главная{% endblock %}
+{% block content %}
+
+<div class="navbar">
+    {% if user.is_authenticated %}
+        <span>Привет, {{ user.username }}!</span>
+        <a href="{% url 'profile' user.username %}">Мой профиль</a>
+        <span>|</span>
+        <a href="{% url 'post-create' %}">Написать статью</a>
+        <span>|</span>
+        <a href="{% url 'logout' %}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" style="color: #ecf0f1; text-decoration: none;">Выйти</a>
+        <form id="logout-form" action="{% url 'logout' %}" method="post" style="display: none;">
+            {% csrf_token %}
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Войти</a>
+        <span>|</span>
+        <a href="{% url 'register' %}">Зарегистрироваться</a>
+    {% endif %}
+</div>
+
+<h1>Последние статьи - ByteLog</h1>
+
+<div class="categories">
+    <strong>Категории:</strong>
+    <a href="{% url 'post-list' %}" class="{% if not current_category %}active{% endif %}">Все</a>
+    {% for cat in categories %}
+        <a href="{% url 'category-posts' cat.slug %}" class="{% if current_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+    {% endfor %}
+</div>
+
+<ul class="post-list">
+    {% for post in posts %}
+        <li>
+            <h3><a href="{% url 'post-detail' post.slug %}">{{ post.title }}</a></h3>
+            <p class="post-meta">
+                Автор: <strong>{{ post.author.username }}</strong> | 
+                Категория: <a href="{% url 'category-posts' post.category.slug %}">{{ post.category.name }}</a> | 
+                {{ post.created_at|date:"d M Y H:i" }}
+            </p>
+            {% if user == post.author %}
+                <a href="{% url 'post-update' post.slug %}" class="btn">Редактировать</a>
+                <a href="{% url 'post-delete' post.slug %}" class="btn btn-danger">Удалить</a>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>Статей пока нет.</li>
+    {% endfor %}
+</ul>
+
+{% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">← Назад</a>
+        {% endif %}
+        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Вперёд →</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}

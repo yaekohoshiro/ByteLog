@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Редактирование профиля - ByteLog{% endblock %}
+{% block content %}
+
+<a href="{% url 'profile' user.username %}" class="back-link">← Вернуться к профилю</a>
+
+<h2>Редактирование профиля</h2>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <fieldset style="margin-bottom: 20px;">
+        <legend style="font-weight: bold; color: #2c3e50;">Данные аккаунта</legend>
+        {{ u_form.as_p }}
+    </fieldset>
+    <fieldset>
+        <legend style="font-weight: bold; color: #2c3e50;">Информация профиля</legend>
+        {{ p_form.as_p }}
+    </fieldset>
+    <button type="submit">Сохранить изменения</button>
+</form>
+
+{% endblock %}

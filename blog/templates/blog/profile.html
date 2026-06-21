@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Профиль {{ profile.user.username }} - ByteLog{% endblock %}
+{% block content %}
+
+<a href="{% url 'post-list' %}" class="back-link">← Вернуться к списку статей</a>
+
+<div class="profile-header">
+    <img src="{{ profile.avatar.url }}" alt="Аватар">
+    <div class="profile-info">
+        <h1>{{ profile.user.username }}</h1>
+        {% if profile.user.email %}
+            <p><strong>Email:</strong> {{ profile.user.email }}</p>
+        {% endif %}
+        <p><strong>О себе:</strong> {{ profile.bio|default:"Пользователь ничего не написал о себе." }}</p>
+        {% if user == profile.user %}
+            <a href="{% url 'profile-update' %}" class="btn">Редактировать профиль</a>
+        {% endif %}
+    </div>
+</div>
+
+<h2>Опубликованные статьи ({{ published_posts.count }})</h2>
+<ul class="post-list">
+    {% for post in published_posts %}
+        <li>
+            <h3><a href="{% url 'post-detail' post.slug %}">{{ post.title }}</a></h3>
+            <p class="post-meta">
+                {{ post.category.name }} | {{ post.created_at|date:"d M Y" }}
+            </p>
+            {% if user == profile.user %}
+                <a href="{% url 'post-update' post.slug %}" class="btn">Редактировать</a>
+                <a href="{% url 'post-delete' post.slug %}" class="btn btn-danger">Удалить</a>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>У пользователя пока нет опубликованных статей.</li>
+    {% endfor %}
+</ul>
+
+{% if user == profile.user %}
+    <h2>📄 Черновики ({{ draft_posts.count }})</h2>
+    <ul class="post-list">
+        {% for post in draft_posts %}
+            <li class="draft">
+                <h3><a href="{% url 'post-detail' post.slug %}">{{ post.title }}</a></h3>
+                <p class="post-meta">
+                    {{ post.category.name }} | {{ post.created_at|date:"d M Y" }}
+                    <span class="draft-badge">[Черновик]</span>
+                </p>
+                <a href="{% url 'post-update' post.slug %}" class="btn">Редактировать</a>
+                <a href="{% url 'post-delete' post.slug %}" class="btn btn-danger">Удалить</a>
+            </li>
+        {% empty %}
+            <li>У вас пока нет черновиков.</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+{% endblock %}

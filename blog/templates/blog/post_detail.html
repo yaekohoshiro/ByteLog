@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - ByteLog{% endblock %}
+{% block content %}
+
+<a href="{% url 'post-list' %}" class="back-link">← Вернуться к списку</a>
+
+<article class="post-detail">
+    <div class="post-header">
+        <a href="{% url 'profile' post.author.username %}">
+            <img src="{{ post.author.profile.avatar.url }}" alt="avatar">
+        </a>
+        <div>
+            <h1>{{ post.title }}</h1>
+            <p class="post-meta">
+                Автор: <a href="{% url 'profile' post.author.username %}"><strong>{{ post.author.username }}</strong></a> | 
+                Категория: <a href="{% url 'category-posts' post.category.slug %}">{{ post.category.name }}</a> | 
+                {{ post.created_at|date:"d M Y H:i" }}
+            </p>
+        </div>
+    </div>
+    
+    <div class="post-content">
+        {{ post.content|linebreaks }}
+    </div>
+    
+    {% if user == post.author %}
+        <a href="{% url 'post-update' post.slug %}" class="btn">Редактировать</a>
+        <a href="{% url 'post-delete' post.slug %}" class="btn btn-danger">Удалить</a>
+    {% endif %}
+</article>
+
+<div class="comments-section">
+    <h2>Комментарии ({{ post.comments.count }})</h2>
+    
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add-comment' post.slug %}">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Отправить</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Войдите</a>, чтобы оставить комментарий.</p>
+    {% endif %}
+    
+    <hr style="margin: 20px 0;">
+    
+    {% for comment in post.comments.all %}
+        <div class="comment">
+            <div class="comment-header">
+                <a href="{% url 'profile' comment.author.username %}">
+                    <img src="{{ comment.author.profile.avatar.url }}" alt="avatar">
+                </a>
+                <a href="{% url 'profile' comment.author.username %}">{{ comment.author.username }}</a>
+                <small style="color: gray;">{{ comment.created_at|date:"d M Y H:i" }}</small>
+            </div>
+            <div class="comment-text">
+                {{ comment.text|linebreaks }}
+            </div>
+        </div>
+    {% empty %}
+        <p>Комментариев пока нет. Будьте первым!</p>
+    {% endfor %}
+</div>
+
+{% endblock %}
